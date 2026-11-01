@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Browser demo]]
 - [[Getting started]]
+- [[Oscilloscope]]
 - [[VXI-11 and HiSLIP]]
 - [[Testing in CI]]
 - [[Fault injection recipes]]

@@ -162,6 +162,11 @@ def test_errors_are_collected(scpi_bench, rm):
     assert errors(psu) == ['-222,"Data out of range"']
 ```
 
+## Oscilloscopes
+
+A scope has faults of its own: `no_trigger`, and `signal`, which changes what is at an input in the middle
+of a test. See [[Oscilloscope]].
+
 ## Faults outside Python
 
 In a running bench (`scpi-sim serve --bench ...` with `control:` in the bench

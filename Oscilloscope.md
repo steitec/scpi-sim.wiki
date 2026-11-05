@@ -23,7 +23,7 @@ instruments:
     signals:
       1: {shape: sine, frequency: 1000, vpp: 2}
 wiring:
-  - scope.ch2 -> rail_12v    # a wired channel shows the DC voltage of its net
+  - scope.ch2 -> rail_12v    # a channel on a supply's net shows its DC voltage
 ```
 
 `scpi-sim serve scope` is the generic instrument, with the command tree of Keysight InfiniiVision scopes.
@@ -168,11 +168,70 @@ scope.clear_faults()
 assert abs(float(scope.process(":MEAS:ITEM? FREQ,CHAN1")) - 1000) < 10
 ```
 
+## Waveforms from your own device
+
+Since 0.7.0 a [device under test](https://github.com/steitec/scpi-sim#writing-your-own-device) can say what a
+scope sees on its outputs: a `Signal`, which repeats forever, or a `Transient`, which happens once. Arm a Single,
+switch the supply on, and read the capture, as you would on the bench.
+
+![A board's power-on in the browser demo: inrush and a load step on CH3, the 3.3 V rail on CH4](https://raw.githubusercontent.com/wiki/steitec/scpi-sim/images/demo-power-on.png)
+
+```python
+import time
+
+from scpi_sim import Device, Signal, Transient
+from scpi_sim.bench import Bench
+
+
+class Board(Device):
+    terminals = {"vin": "input", "rail": "output"}
+    event = None
+
+    def update(self):
+        if self.input_voltage("vin") >= 10 and self.event is None:
+            # (seconds after the event, volts); the ripple starts when the shape has settled
+            self.event = Transient(time.monotonic(), ((0, 0), (2e-3, 0), (5e-3, 3.3)),
+                                   ripple=Signal("sine", frequency=300e3, vpp=0.03))
+
+    def waveform(self, terminal):
+        return self.event
+
+    def voltage(self, terminal):  # what a multimeter reads
+        event = self.event
+        return 0.0 if event is None else event.at(time.monotonic() - event.start)
+
+
+bench = Bench.from_dict({
+    "instruments": {"psu": {"type": "psu", "port": 0}, "scope": {"type": "scope", "port": 0}},
+    "devices": {"board": {"class": "__main__:Board"}},
+    "wiring": ["psu.ch1 -> board.vin", "scope.ch1 -> board.rail"],
+})
+psu, scope = bench.instruments["psu"], bench.instruments["scope"]
+
+scope.process(":CHAN1:SCAL 1;:CHAN1:OFFS 2;:TIM:SCAL 2e-3;:TIM:POS 4e-3;:TRIG:LEV 1.65;:SING")
+assert scope.process("*OPC?") is None      # nothing has happened yet: a real client would time out
+psu.process("VOLT 12;CURR 1;:OUTP ON")
+time.sleep(0.01)                           # the edge is 3.5 ms after switching on
+assert scope.process("*OPC?") == "1"
+assert abs(float(scope.process(":MEAS:VMAX?")) - 3.3) < 0.1
+```
+
+A Single armed after the event keeps waiting, Normal fires again on each new event, and Auto shows the latest
+samples. To see a current, add an output that gives volts per amp, like a current probe or a shunt.
+[`examples/power_on`](https://github.com/steitec/scpi-sim/tree/main/examples/power_on) checks inrush, a load
+step, the rail ramp and its ripple through the scope, as a pytest suite.
+
+On a real bench each instrument has its own connection, so make sure the scope is armed before you switch on:
+send `:SING;:OPER:COND?` as a query instead of a bare `:SING`. Then wait while bit 3 of `:OPER:COND?` is set.
+
+The part of a capture after the trigger is computed when the trigger fires: switching off right after it does
+not cut it short.
+
 ## What is not simulated
 
 Bandwidth limits, math and FFT, digital channels, serial decoding, trigger types other than edge, averaging
-and peak detect, delay and phase measurements. A bench device can show its DC level on a channel, not a
-waveform. Each profile's module docstring lists what it covers, where its manual is silent and what was
+and peak detect, delay and phase measurements. A channel wired directly to a supply output shows its DC
+voltage only. Each profile's module docstring lists what it covers, where its manual is silent and what was
 assumed there.
 
 The profiles follow the public programming manuals. `rigol-ds1054z` was also checked with the unmodified

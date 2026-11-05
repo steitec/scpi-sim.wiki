@@ -1,7 +1,7 @@
 <https://scpi-sim.steitec.net> is a small test bench you can drive from your
 browser: a **Rohde & Schwarz HMP4040** power supply whose outputs feed two
-loads, a **Keysight DAQ970A** that measures them, and a **Rigol DS1054Z**
-oscilloscope. All three are scpi-sim instruments with their [profiles](https://github.com/steitec/scpi-sim#profiles)
+loads and a small board, a **Keysight DAQ970A** that measures the loads, and a
+**Rigol DS1054Z** oscilloscope. All three are scpi-sim instruments with their [profiles](https://github.com/steitec/scpi-sim#profiles)
 — the same code that `pip install scpi-sim` gives you, running in the page.
 
 ![Demo after the guided tour: channel 1 at 12 V delivering 0.5 A, the DAQ reading 12.5 V with an offset fault, and a timeout in the terminal](https://raw.githubusercontent.com/wiki/steitec/scpi-sim/images/demo-faults.png)
@@ -46,6 +46,10 @@ And the oscilloscope ([[Oscilloscope]] has the whole story):
 | 10 | Back to 500 mV/div, 12 V rail on CH2 | `scope> :CHAN1:SCAL 0.5`, `:CHAN2:SCAL 5`, `:CHAN2:DISP ON`, `psu> INST OUT1; VOLT 12; ...` | the supply's rail appears as a second trace: the instruments are wired together |
 | 11 | Trigger above the signal: the query hangs | `scope> :TRIG:EDG:LEV 1.5`, `:SING`, `*OPC?` | the badge shows `WAIT`, and after 2 s the terminal shows a timeout |
 | 12 | Lower the level: it fires, run again | `scope> :TRIG:EDG:LEV 0`, `*OPC?`, `:RUN` | `1`, and the scope runs again |
+| 13 | Catch a board's power-on: inrush on CH3, 3.3 V rail on CH4 | `psu> INST OUT3; ...; OUTP:SEL OFF`, `scope> ...`, `:TRIG:EDG:SOUR CHAN3;:TRIG:EDG:LEV 0.02;:SING`, `psu> OUTP:SEL ON;:OUTP:GEN ON` | the scope stops with one capture: the inrush peak, a load step when the CPU starts, and the rail coming up 2 ms after power-on |
+| 14 | Read the inrush peak (100 mV/A) and the rail | `scope> :MEAS:ITEM? VMAX,CHAN3`, `:MEAS:ITEM? VMAX,CHAN4` | about 0.22 V, so 2.2 A, and about 3.3 V |
+
+![A board's power-on: inrush and a load step on CH3, the 3.3 V rail on CH4](https://raw.githubusercontent.com/wiki/steitec/scpi-sim/images/demo-power-on.png)
 
 Typing works too. A few things to try:
 

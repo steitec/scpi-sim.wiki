@@ -92,7 +92,9 @@ just streams lines. You notice it in four places:
 Locks (`lock_excl()` / `unlock()` over VXI-11; `AsyncLock` in HiSLIP) are
 exclusive and shared across both protocols: a VXI-11 link and a HiSLIP session
 cannot hold the same instrument at the same time. PyVISA-py does not implement
-HiSLIP locks itself, so over HiSLIP you can only use them from other clients.
+HiSLIP locks itself, so over HiSLIP you can only use them from other clients. A lock is
+released when its link is destroyed or when the client's connection closes;
+since 0.7.2 that covers every link the connection opened, not only the first.
 
 Faults work on every transport: `no_response`, `delay` (a device clear cancels
 a delayed answer), `disconnect` (closes the VXI-11 link or the whole HiSLIP

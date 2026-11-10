@@ -12,9 +12,9 @@ loads and a small board, a **Keysight DAQ970A** that measures the loads, and a
 |---|---|
 | **HMP4040 front** (top left) | the four channels: actual voltage and current, the setpoints, `CV`/`CC`/`OFF`, the channel LED and the master `OUTPUT` button. `ERR` lights up while the error queue is not empty. |
 | **Wiring line** | `CH1 → 24 Ω ← DAQ 101` and `CH2 → 10 Ω ← DAQ 102`: channel 1 drives a 24 Ω load that DAQ channel 101 measures, channel 2 a 10 Ω load on channel 102. |
-| **DAQ970A front** (bottom left) | the display of the built-in multimeter and the ten relays of the DAQM901A card; the closed relay is highlighted. A yellow badge shows an active fault. |
+| **DAQ970A front** (bottom left) | the display of the built-in multimeter (the last reading in VDC or Ω, `OVLD` when out of range) and the ten relays of the DAQM901A card; the closed relay is highlighted. A yellow badge shows an active fault. |
 | **DS1054Z front** (below it) | the oscilloscope's screen, drawn from the simulator's own samples and redrawn while the scope runs: CH1 sees a 1 kHz sine, CH2 the 12 V rail. The bands above and below the eight divisions are the headroom a real screen hides but the data has. The badge shows `T'D`, `AUTO`, `WAIT` or `STOP`, the line below the scales and the trigger. The arrow on the left marks the trigger level, the one on top the trigger moment. |
-| **Terminal** (right) | pick `psu`, `daq` or `scope` and type any SCPI command. Commands are blue, answers white, comments (`#`) grey, timeouts orange. ↑/↓ recall earlier commands. |
+| **Terminal** (right) | pick `psu`, `daq` or `scope` and type any SCPI command. Commands are blue, answers white, comments (`#`) grey, timeouts orange. ↑/↓ recall earlier commands and keep a half-typed line. The terminal echoes each line as the instrument got it (at most 256 characters, no control characters). |
 | **Try these in order**, **Then the oscilloscope** | twelve buttons that type commands for you (see below). |
 | **Break something** | six faults and a reset (see below). |
 

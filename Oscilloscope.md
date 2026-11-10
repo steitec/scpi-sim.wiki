@@ -211,7 +211,9 @@ psu, scope = bench.instruments["psu"], bench.instruments["scope"]
 scope.process(":CHAN1:SCAL 1;:CHAN1:OFFS 2;:TIM:SCAL 2e-3;:TIM:POS 4e-3;:TRIG:LEV 1.65;:SING")
 assert scope.process("*OPC?") is None      # nothing has happened yet: a real client would time out
 psu.process("VOLT 12;CURR 1;:OUTP ON")
-time.sleep(0.01)                           # the edge is 3.5 ms after switching on
+end = time.monotonic() + 0.01                # the edge is 3.5 ms after switching on; wait by
+while time.monotonic() < end:                # the simulator's clock, which moves in 16 ms
+    time.sleep(0.001)                        # steps on Windows: a plain sleep may not be enough
 assert scope.process("*OPC?") == "1"
 assert abs(float(scope.process(":MEAS:VMAX?")) - 3.3) < 0.1
 ```

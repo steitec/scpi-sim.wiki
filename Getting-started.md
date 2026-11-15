@@ -26,7 +26,7 @@ In a second terminal, with the client that comes with scpi-sim:
 
 ```console
 $ scpi-sim query "*IDN?" "VOLT 12;CURR 1;:OUTP ON" "MEAS:CURR?" "VOLT 40" "SYST:ERR?"
-scpi-sim,PSU,SIM00002,0.7.4
+scpi-sim,PSU,SIM00002,0.7.5
 +5.00000000E-01
 -222,"Data out of range"
 ```

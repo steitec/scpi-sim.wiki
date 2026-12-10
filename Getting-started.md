@@ -26,7 +26,7 @@ In a second terminal, with the client that comes with scpi-sim:
 
 ```console
 $ scpi-sim query "*IDN?" "VOLT 12;CURR 1;:OUTP ON" "MEAS:CURR?" "VOLT 40" "SYST:ERR?"
-scpi-sim,PSU,SIM00002,0.7.5
+scpi-sim,PSU,SIM00002,0.8.0
 +5.00000000E-01
 -222,"Data out of range"
 ```
@@ -64,7 +64,7 @@ $ scpi-sim serve --profile rs-hmp4040 --load 24
 Now `*IDN?` answers `Rohde&Schwarz,HMP4040,...`, the HMP dialect works
 (`INST OUT1`, `APPL 12,1`, `OUTP:SEL ON`, `OUTP:GEN ON`), and readings come back
 as `0.500` instead of `+5.00000000E-01`. The
-[profile table](https://github.com/steitec/scpi-sim#profiles) lists all ten
+[profile table](https://github.com/steitec/scpi-sim#profiles) lists all nineteen
 models and what each covers.
 
 ## Next steps

@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       instruments:
-        image: ghcr.io/steitec/scpi-sim:0.7.5
+        image: ghcr.io/steitec/scpi-sim:0.8.0
         ports:
           - 5025:5025     # psu
           - 5026:5026     # dmm
@@ -88,7 +88,7 @@ Your own bench file goes into the container with a volume, or build a small
 image on top:
 
 ```dockerfile
-FROM ghcr.io/steitec/scpi-sim:0.7.5
+FROM ghcr.io/steitec/scpi-sim:0.8.0
 COPY bench.yaml /bench/bench.yaml
 ```
 
@@ -96,7 +96,7 @@ The image runs `scpi-sim serve --hislip --vxi11 --vxi11-port 5098 --bench
 /bench/bench.yaml --host 0.0.0.0` and exposes 5025–5028, 5099 (control port for
 faults), 4880 (HiSLIP), 5098 and 111 (VXI-11).
 
-**Pin the version** (`:0.7.5`, not `:latest`) so a new scpi-sim release does
+**Pin the version** (`:0.8.0`, not `:latest`) so a new scpi-sim release does
 not change your pipeline unannounced.
 
 ## Faults in a pipeline

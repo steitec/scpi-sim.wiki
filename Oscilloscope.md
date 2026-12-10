@@ -30,7 +30,7 @@ wiring:
 
 ## Reading a waveform, model by model
 
-The five models share nothing on the wire, which is the point of the profiles. Each recipe below follows
+The five dialects share nothing on the wire, which is the point of the profiles. Each recipe below follows
 the manufacturer's programming manual, converts to volts with that manual's formula, and works against the
 real instrument if only the address changes. Start the profile on port 5025 first. All of them run with:
 
@@ -76,6 +76,10 @@ print(len(volts), max(volts), scope.query(":MEAS:FREQ? CHAN1"))
 ```
 
 As in the guide, code 0 is reserved for holes in the record, 1 means clipped low, 255 clipped high.
+
+The same recipe works for the two-channel **Keysight DSOX1102G** (`keysight-dsox1102g`, 1000 X-Series
+Programmer's Guide): same command set, but up to 1,000,000 raw points (`:STOP`, `:WAV:POIN:MODE RAW`,
+`:WAV:POIN 1000000`) where the DSO-X 2024A gives 100,000.
 
 ### Tektronix TBS2104B: `tektronix-tbs2104b`
 
